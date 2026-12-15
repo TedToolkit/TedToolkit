@@ -5,7 +5,7 @@ inputs:
     description: NuGet.org account for Trusted Publishing. API key callers supply NUGET_API_KEY in the environment.
     required: false
   vars:
-    description: Optional JSON object of repository variables, typically passed as ${{ toJSON(vars) }}.
+    description: Optional JSON object of repository variables (for example from toJSON(vars) in the caller workflow).
     required: false
     default: '{}'
   build-generator-project:
