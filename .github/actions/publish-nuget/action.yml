@@ -4,6 +4,28 @@ inputs:
   nuget-user:
     description: NuGet.org account for Trusted Publishing. API key callers supply NUGET_API_KEY in the environment.
     required: false
+  vars:
+    description: Optional JSON object of repository variables, typically passed as ${{ toJSON(vars) }}.
+    required: false
+    default: '{}'
+  build-generator-project:
+    description: Optional executable .NET project for generating sources. Overrides BUILD_GENERATOR_PROJECT.
+    required: false
+  build-solution:
+    description: Solution to build. Overrides BUILD_SOLUTION.
+    required: false
+  build-test-projects:
+    description: Optional test project paths, one per line. Overrides BUILD_TEST_PROJECTS.
+    required: false
+  build-test-framework:
+    description: Optional target framework for test projects. Overrides BUILD_TEST_FRAMEWORK.
+    required: false
+  build-pack-projects:
+    description: Package project or solution paths, one per line. Overrides BUILD_PACK_PROJECTS.
+    required: false
+  build-configuration:
+    description: Optional build and test configuration. Overrides BUILD_CONFIGURATION.
+    required: false
 runs:
   using: composite
   steps:
@@ -18,33 +40,33 @@ runs:
         dotnet-version: '11.0.x'
 
     - name: Generate sources
-      if: vars.BUILD_GENERATOR_PROJECT != ''
+      if: (inputs.build-generator-project || env.BUILD_GENERATOR_PROJECT || fromJSON(inputs.vars || '{}').BUILD_GENERATOR_PROJECT || '') != ''
       uses: $/.github/actions/run-build
       env:
         BUILD_STAGE: generate
-        BUILD_GENERATOR_PROJECT: ${{ vars.BUILD_GENERATOR_PROJECT }}
-        BUILD_CONFIGURATION: ${{ vars.BUILD_CONFIGURATION || 'Release' }}
+        BUILD_GENERATOR_PROJECT: ${{ inputs.build-generator-project || env.BUILD_GENERATOR_PROJECT || fromJSON(inputs.vars || '{}').BUILD_GENERATOR_PROJECT || '' }}
+        BUILD_CONFIGURATION: ${{ inputs.build-configuration || env.BUILD_CONFIGURATION || fromJSON(inputs.vars || '{}').BUILD_CONFIGURATION || 'Release' }}
 
     - name: Build solution
       uses: $/.github/actions/run-build
       env:
         BUILD_STAGE: build
-        BUILD_SOLUTION: ${{ vars.BUILD_SOLUTION || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
-        BUILD_CONFIGURATION: ${{ vars.BUILD_CONFIGURATION || 'Release' }}
+        BUILD_SOLUTION: ${{ inputs.build-solution || env.BUILD_SOLUTION || fromJSON(inputs.vars || '{}').BUILD_SOLUTION || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
+        BUILD_CONFIGURATION: ${{ inputs.build-configuration || env.BUILD_CONFIGURATION || fromJSON(inputs.vars || '{}').BUILD_CONFIGURATION || 'Release' }}
 
     - name: Run tests
-      if: vars.BUILD_TEST_PROJECTS != ''
+      if: (inputs.build-test-projects || env.BUILD_TEST_PROJECTS || fromJSON(inputs.vars || '{}').BUILD_TEST_PROJECTS || '') != ''
       uses: $/.github/actions/run-build
       env:
         BUILD_STAGE: test
-        BUILD_SOLUTION: ${{ vars.BUILD_SOLUTION || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
-        BUILD_TEST_PROJECTS: ${{ vars.BUILD_TEST_PROJECTS }}
-        BUILD_TEST_FRAMEWORK: ${{ vars.BUILD_TEST_FRAMEWORK }}
-        BUILD_CONFIGURATION: ${{ vars.BUILD_CONFIGURATION || 'Release' }}
+        BUILD_SOLUTION: ${{ inputs.build-solution || env.BUILD_SOLUTION || fromJSON(inputs.vars || '{}').BUILD_SOLUTION || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
+        BUILD_TEST_PROJECTS: ${{ inputs.build-test-projects || env.BUILD_TEST_PROJECTS || fromJSON(inputs.vars || '{}').BUILD_TEST_PROJECTS || '' }}
+        BUILD_TEST_FRAMEWORK: ${{ inputs.build-test-framework || env.BUILD_TEST_FRAMEWORK || fromJSON(inputs.vars || '{}').BUILD_TEST_FRAMEWORK || '' }}
+        BUILD_CONFIGURATION: ${{ inputs.build-configuration || env.BUILD_CONFIGURATION || fromJSON(inputs.vars || '{}').BUILD_CONFIGURATION || 'Release' }}
 
     - name: Upload test reports
       uses: actions/upload-artifact@v4
-      if: always() && vars.BUILD_TEST_PROJECTS != ''
+      if: always() && (inputs.build-test-projects || env.BUILD_TEST_PROJECTS || fromJSON(inputs.vars || '{}').BUILD_TEST_PROJECTS || '') != ''
       with:
         name: test-results
         path: output/test/
@@ -63,9 +85,9 @@ runs:
       uses: $/.github/actions/run-build
       env:
         BUILD_STAGE: pack
-        BUILD_SOLUTION: ${{ vars.BUILD_SOLUTION || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
-        BUILD_PACK_PROJECTS: ${{ vars.BUILD_PACK_PROJECTS || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
-        BUILD_CONFIGURATION: ${{ vars.BUILD_CONFIGURATION || 'Release' }}
+        BUILD_SOLUTION: ${{ inputs.build-solution || env.BUILD_SOLUTION || fromJSON(inputs.vars || '{}').BUILD_SOLUTION || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
+        BUILD_PACK_PROJECTS: ${{ inputs.build-pack-projects || env.BUILD_PACK_PROJECTS || fromJSON(inputs.vars || '{}').BUILD_PACK_PROJECTS || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
+        BUILD_CONFIGURATION: ${{ inputs.build-configuration || env.BUILD_CONFIGURATION || fromJSON(inputs.vars || '{}').BUILD_CONFIGURATION || 'Release' }}
         BUILD_PACKAGE_VERSION: ${{ steps.version.outputs.value }}
 
     - name: Upload release packages

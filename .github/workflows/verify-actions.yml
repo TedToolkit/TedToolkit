@@ -1,0 +1,48 @@
+on:
+  push:
+    paths:
+      - '.github/actions/**'
+      - '.github/workflows/verify-actions.yml'
+      - 'build.cs'
+  pull_request:
+    paths:
+      - '.github/actions/**'
+      - '.github/workflows/verify-actions.yml'
+      - 'build.cs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-publish-nuget-vars-context:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: $/.github/actions/publish-nuget
+        with:
+          vars: ${{ toJSON(vars) }}
+
+  verify-publish-nuget-vars-json:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: $/.github/actions/publish-nuget
+        with:
+          vars: '{"BUILD_SOLUTION":"TedToolkit.slnx","BUILD_PACK_PROJECTS":"TedToolkit.slnx","BUILD_CONFIGURATION":"Release"}'
+
+  verify-publish-nuget-inputs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: $/.github/actions/publish-nuget
+        with:
+          build-solution: TedToolkit.slnx
+          build-pack-projects: TedToolkit.slnx
+          build-configuration: Release
+
+  verify-publish-nuget-env:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_SOLUTION: TedToolkit.slnx
+      BUILD_PACK_PROJECTS: TedToolkit.slnx
+      BUILD_CONFIGURATION: Release
+    steps:
+      - uses: $/.github/actions/publish-nuget

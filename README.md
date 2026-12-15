@@ -130,7 +130,21 @@ The workflow runs build, test, and pack as separate jobs. Test and pack build th
 
 Before switching to the new workflow revision, copy the solution and test paths from your existing build entry point into the corresponding variables, select the package projects, and move any repository-specific generation into its own workflow job. Then remove the old build project and its solution entry. Repositories that track `@development` need these settings before the shared workflow changes on that branch.
 
-For publishing, use the shared `publish-nuget` action at the same revision. Its pack step writes packages to `output/nuget/` and its publish step reads those files. The version step passes the release version to the pack and GitHub release steps. Pass the Trusted Publishing account through `nuget-user` or pass the existing secret to the action as `NUGET_API_KEY`.
+For publishing, use the shared `publish-nuget` action at the same revision. Forward the repository variables with `vars: ${{ toJSON(vars) }}` (or pass explicit `build-*` inputs or job-level `BUILD_*` environment variables, with precedence `build-*` input > `env.BUILD_*` > `vars` JSON). Its pack step writes packages to `output/nuget/` and its publish step reads those files. The version step passes the release version to the pack and GitHub release steps. Pass the Trusted Publishing account through `nuget-user` or pass the existing secret to the action as `NUGET_API_KEY`.
+
+```yaml
+publish:
+  if: github.ref == 'refs/heads/main'
+  runs-on: ubuntu-latest
+  permissions:
+    contents: write
+    id-token: write
+  steps:
+    - uses: TedToolkit/TedToolkit/.github/actions/publish-nuget@<commit-sha>
+      with:
+        nuget-user: ArchiTed
+        vars: ${{ toJSON(vars) }}
+```
 
 For a local run, use the .NET 10 SDK and run `dotnet run -c Release --file /path/to/TedToolkit/build.cs` from the target repository root. Set `BUILD_STAGE` to `build`, `test`, or `pack`, along with the variables for that stage.
 
