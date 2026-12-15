@@ -4,9 +4,52 @@ inputs:
   nuget-user:
     description: NuGet.org account for Trusted Publishing. API key callers supply NUGET_API_KEY in the environment.
     required: false
+  vars:
+    description: Optional JSON object of repository variables (for example from toJSON(vars) in the caller workflow).
+    required: false
+    default: '{}'
 runs:
   using: composite
   steps:
+    - name: Load build variables
+      shell: bash
+      env:
+        VARS_JSON: ${{ inputs.vars || '{}' }}
+      run: |
+        set -euo pipefail
+        write_env() {
+          local name="$1"
+          local value="$2"
+          if [[ -n "$value" ]]; then
+            local delimiter="EOF_${name}_$$"
+            {
+              printf '%s<<%s\n' "$name" "$delimiter"
+              printf '%s\n' "$value"
+              printf '%s\n' "$delimiter"
+            } >> "$GITHUB_ENV"
+          fi
+        }
+
+        for name in BUILD_GENERATOR_PROJECT BUILD_SOLUTION BUILD_TEST_PROJECTS BUILD_TEST_FRAMEWORK BUILD_PACK_PROJECTS BUILD_CONFIGURATION; do
+          if [[ -n "${!name-}" ]]; then
+            continue
+          fi
+          value="$(jq -r --arg k "$name" '.[$k] // empty' <<< "$VARS_JSON")"
+          if [[ -z "$value" ]]; then
+            case "$name" in
+              BUILD_SOLUTION|BUILD_PACK_PROJECTS)
+                if [[ "$GITHUB_REPOSITORY" == "TedToolkit/TedToolkit" ]]; then
+                  value="TedToolkit.slnx"
+                fi
+                ;;
+              BUILD_CONFIGURATION)
+                value="Release"
+                ;;
+            esac
+          fi
+          write_env "$name" "$value"
+        done
+
     - name: Checkout code
       uses: actions/checkout@v4
       with:
@@ -18,33 +61,25 @@ runs:
         dotnet-version: '11.0.x'
 
     - name: Generate sources
-      if: vars.BUILD_GENERATOR_PROJECT != ''
+      if: env.BUILD_GENERATOR_PROJECT != ''
       uses: $/.github/actions/run-build
       env:
         BUILD_STAGE: generate
-        BUILD_GENERATOR_PROJECT: ${{ vars.BUILD_GENERATOR_PROJECT }}
-        BUILD_CONFIGURATION: ${{ vars.BUILD_CONFIGURATION || 'Release' }}
 
     - name: Build solution
       uses: $/.github/actions/run-build
       env:
         BUILD_STAGE: build
-        BUILD_SOLUTION: ${{ vars.BUILD_SOLUTION || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
-        BUILD_CONFIGURATION: ${{ vars.BUILD_CONFIGURATION || 'Release' }}
 
     - name: Run tests
-      if: vars.BUILD_TEST_PROJECTS != ''
+      if: env.BUILD_TEST_PROJECTS != ''
       uses: $/.github/actions/run-build
       env:
         BUILD_STAGE: test
-        BUILD_SOLUTION: ${{ vars.BUILD_SOLUTION || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
-        BUILD_TEST_PROJECTS: ${{ vars.BUILD_TEST_PROJECTS }}
-        BUILD_TEST_FRAMEWORK: ${{ vars.BUILD_TEST_FRAMEWORK }}
-        BUILD_CONFIGURATION: ${{ vars.BUILD_CONFIGURATION || 'Release' }}
 
     - name: Upload test reports
       uses: actions/upload-artifact@v4
-      if: always() && vars.BUILD_TEST_PROJECTS != ''
+      if: always() && env.BUILD_TEST_PROJECTS != ''
       with:
         name: test-results
         path: output/test/
@@ -63,9 +98,6 @@ runs:
       uses: $/.github/actions/run-build
       env:
         BUILD_STAGE: pack
-        BUILD_SOLUTION: ${{ vars.BUILD_SOLUTION || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
-        BUILD_PACK_PROJECTS: ${{ vars.BUILD_PACK_PROJECTS || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
-        BUILD_CONFIGURATION: ${{ vars.BUILD_CONFIGURATION || 'Release' }}
         BUILD_PACKAGE_VERSION: ${{ steps.version.outputs.value }}
 
     - name: Upload release packages
