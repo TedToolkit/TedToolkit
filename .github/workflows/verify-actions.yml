@@ -2,6 +2,7 @@ on:
   push:
     paths:
       - '.github/actions/**'
+      - '.github/workflows/build.yml'
       - '.github/workflows/verify-actions.yml'
       - 'build.cs'
   workflow_dispatch:
@@ -10,6 +11,12 @@ permissions:
   contents: read
 
 jobs:
+  verify-build-inputs:
+    uses: ./.github/workflows/build.yml
+    with:
+      solution: TedToolkit.slnx
+      pack-projects: TedToolkit.Build.Sdk/TedToolkit.Build.Sdk.csproj
+
   verify-publish-nuget-vars:
     runs-on: ubuntu-latest
     steps:
