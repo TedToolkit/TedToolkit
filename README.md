@@ -113,22 +113,26 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     uses: TedToolkit/TedToolkit/.github/workflows/build.yml@<commit-sha>
+    with:
+      solution: TedToolkit.Results.slnx
+      test-projects: |
+        tests/TedToolkit.Results.Tests/TedToolkit.Results.Tests.csproj
 ```
 
-Set the following GitHub Actions variables in the calling repository. Paths are relative to that repository's root.
+Project paths are relative to the calling repository's root. The following optional workflow inputs take precedence over the corresponding GitHub Actions variables when nonempty. Existing callers can omit inputs and continue using repository variables.
 
-| Variable | Value |
-| --- | --- |
-| `BUILD_SOLUTION` | Solution to build, such as `TedToolkit.Results.slnx`. Required for downstream repositories using the script. |
-| `BUILD_TEST_PROJECTS` | Optional executable test project paths, one `.csproj` per line. |
-| `BUILD_TEST_FRAMEWORK` | Optional runtime target for test projects with multiple target frameworks. |
-| `BUILD_PACK_PROJECTS` | Optional package project or solution paths, one per line. Required for downstream repositories publishing NuGet packages. |
-| `BUILD_GENERATOR_PROJECT` | Optional executable .NET project for generating sources. Runs in its own step on each runner that uses the generated files. |
-| `BUILD_CONFIGURATION` | Optional build and test configuration. Defaults to `Release`. |
+| Input | Repository variable | Value |
+| --- | --- | --- |
+| `solution` | `BUILD_SOLUTION` | Solution to build. Required for downstream repositories using the script. |
+| `test-projects` | `BUILD_TEST_PROJECTS` | Optional executable test project paths, one `.csproj` per line. |
+| `pack-projects` | `BUILD_PACK_PROJECTS` | Optional package project or solution paths, one per line. Required for downstream repositories publishing NuGet packages. |
+| `generator-project` | `BUILD_GENERATOR_PROJECT` | Optional executable .NET project for generating sources. Runs in its own step on each runner that uses the generated files. |
+
+`BUILD_TEST_FRAMEWORK` remains an optional repository variable for test projects with multiple target frameworks. `BUILD_CONFIGURATION` defaults to `Release`.
 
 The workflow runs build, test, and pack as separate jobs. Test and pack build the solution on their own runners so solution-level dependencies such as analyzers are available. Test uploads TRX files as `test-results`. Pack uploads the original `.nupkg` files as `nuget-packages`.
 
-Before switching to the new workflow revision, copy the solution and test paths from your existing build entry point into the corresponding variables, select the package projects, and move any repository-specific generation into its own workflow job. Then remove the old build project and its solution entry. Repositories that track `@development` need these settings before the shared workflow changes on that branch.
+When migrating an existing build entry point, configure solution, test and package paths through inputs or repository variables, and use `generator-project` for a source generation project when applicable. Then remove the old build project and its solution entry.
 
 For publishing, use the shared `publish-nuget` action at the same revision. Forward the repository variables with `vars: ${{ toJSON(vars) }}` (any `BUILD_*` environment variable set on the job or step takes precedence over `vars`). Its pack step writes packages to `output/nuget/` and its publish step reads those files. The version step passes the release version to the pack and GitHub release steps. Pass the Trusted Publishing account through `nuget-user` or pass the existing secret to the action as `NUGET_API_KEY`.
 

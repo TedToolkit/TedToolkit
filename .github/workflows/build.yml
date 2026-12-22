@@ -2,16 +2,29 @@ on:
   push:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      solution:
+        description: Solution path to build
+        type: string
+      test-projects:
+        description: Test project paths, one per line
+        type: string
+      pack-projects:
+        description: Package project or solution paths, one per line
+        type: string
+      generator-project:
+        description: Source generator project path
+        type: string
 
 permissions:
   contents: read
 
 env:
-  BUILD_GENERATOR_PROJECT: ${{ vars.BUILD_GENERATOR_PROJECT }}
-  BUILD_SOLUTION: ${{ vars.BUILD_SOLUTION || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
-  BUILD_TEST_PROJECTS: ${{ vars.BUILD_TEST_PROJECTS }}
+  BUILD_GENERATOR_PROJECT: ${{ inputs.generator-project || vars.BUILD_GENERATOR_PROJECT }}
+  BUILD_SOLUTION: ${{ inputs.solution || vars.BUILD_SOLUTION || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
+  BUILD_TEST_PROJECTS: ${{ inputs.test-projects || vars.BUILD_TEST_PROJECTS }}
   BUILD_TEST_FRAMEWORK: ${{ vars.BUILD_TEST_FRAMEWORK }}
-  BUILD_PACK_PROJECTS: ${{ vars.BUILD_PACK_PROJECTS || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
+  BUILD_PACK_PROJECTS: ${{ inputs.pack-projects || vars.BUILD_PACK_PROJECTS || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
   BUILD_CONFIGURATION: ${{ vars.BUILD_CONFIGURATION || 'Release' }}
 
 jobs:
@@ -25,7 +38,7 @@ jobs:
         with:
           dotnet-version: '11.0.x'
       - name: Generate sources
-        if: vars.BUILD_GENERATOR_PROJECT != ''
+        if: env.BUILD_GENERATOR_PROJECT != ''
         uses: $/.github/actions/run-build
         env:
           BUILD_STAGE: generate
@@ -36,7 +49,7 @@ jobs:
 
   test:
     needs: build
-    if: vars.BUILD_TEST_PROJECTS != ''
+    if: inputs.test-projects || vars.BUILD_TEST_PROJECTS
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +59,7 @@ jobs:
         with:
           dotnet-version: '11.0.x'
       - name: Generate sources
-        if: vars.BUILD_GENERATOR_PROJECT != ''
+        if: env.BUILD_GENERATOR_PROJECT != ''
         uses: $/.github/actions/run-build
         env:
           BUILD_STAGE: generate
@@ -68,7 +81,7 @@ jobs:
       !cancelled() &&
       needs.build.result == 'success' &&
       (needs.test.result == 'success' || needs.test.result == 'skipped') &&
-      (vars.BUILD_PACK_PROJECTS != '' || github.repository == 'TedToolkit/TedToolkit')
+      (inputs.pack-projects || vars.BUILD_PACK_PROJECTS || github.repository == 'TedToolkit/TedToolkit')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -78,7 +91,7 @@ jobs:
         with:
           dotnet-version: '11.0.x'
       - name: Generate sources
-        if: vars.BUILD_GENERATOR_PROJECT != ''
+        if: env.BUILD_GENERATOR_PROJECT != ''
         uses: $/.github/actions/run-build
         env:
           BUILD_STAGE: generate
