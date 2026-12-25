@@ -19,6 +19,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ startsWith(github.workflow_ref, 'TedToolkit/TedToolkit/.github/workflows/build.yml@') && format('tedtoolkit-build-{0}', github.ref) || format('tedtoolkit-reusable-{0}-{1}', github.repository, github.run_id) }}
+  cancel-in-progress: ${{ startsWith(github.workflow_ref, 'TedToolkit/TedToolkit/.github/workflows/build.yml@') && github.ref != 'refs/heads/main' }}
+
 env:
   BUILD_GENERATOR_PROJECT: ${{ inputs.generator-project || vars.BUILD_GENERATOR_PROJECT }}
   BUILD_SOLUTION: ${{ inputs.solution || vars.BUILD_SOLUTION || (github.repository == 'TedToolkit/TedToolkit' && 'TedToolkit.slnx') || '' }}
