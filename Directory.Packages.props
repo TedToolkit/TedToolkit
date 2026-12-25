@@ -12,6 +12,6 @@
     <PackageVersion Include="Roslynator.CodeFixes" Version="5.1.0" />
     <PackageVersion Include="Roslynator.Formatting.Analyzers" Version="5.1.0" />
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
-    <PackageVersion Include="StyleCop.Analyzers" Version="1.3.180" />
+    <PackageVersion Include="StyleCop.Analyzers" Version="1.2.0-beta.556" />
   </ItemGroup>
 </Project>
