@@ -13,6 +13,7 @@
     <PackageReference Include="ModularPipelines.DotNet"/>
     <PackageReference Include="ModularPipelines.Git"/>
     <PackageReference Include="ModularPipelines.GitHub"/>
+    <PackageReference Include="YamlDotNet"/>
   </ItemGroup>
 
 
