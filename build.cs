@@ -17,8 +17,10 @@ try
 {
     return ReadRequired("BUILD_STAGE") switch
     {
-        "generate" => await RunDotNetAsync(["run", "--project", ReadFile("BUILD_GENERATOR_PROJECT").FullName, "-c", configuration, "--no-launch-profile", DisableBuildPacking]),
-        "build" => await RunDotNetAsync(["build", ReadFile("BUILD_SOLUTION").FullName, "-c", configuration, DisableBuildPacking]),
+        "generate" => await RestoreAsync(ReadFile("BUILD_GENERATOR_PROJECT"), []) is var r && r != 0 ? r
+            : await RunDotNetAsync(["run", "--project", ReadFile("BUILD_GENERATOR_PROJECT").FullName, "-c", configuration, "--no-launch-profile", "--no-restore", DisableBuildPacking]),
+        "build" => await RestoreAsync(ReadFile("BUILD_SOLUTION"), []) is var r && r != 0 ? r
+            : await RunDotNetAsync(["build", ReadFile("BUILD_SOLUTION").FullName, "-c", configuration, "--no-restore", DisableBuildPacking]),
         "test" => await TestAsync(ReadProjects("BUILD_TEST_PROJECTS"), configuration),
         "pack" => await PackAsync(ReadProjects("BUILD_PACK_PROJECTS"), configuration),
         "publish" => await PublishAsync(ReadRequired("NUGET_SOURCE"), ReadRequired("NUGET_API_KEY")),
@@ -35,6 +37,7 @@ catch (Exception error) when (error is IOException or InvalidOperationException 
 
 static async Task<int> TestAsync(FilePath[] projects, string configuration)
 {
+    var hasSolution = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("BUILD_SOLUTION"));
     var buildExit = await PrepareSolutionAsync(configuration, []);
     if (buildExit != 0)
     {
@@ -47,11 +50,17 @@ static async Task<int> TestAsync(FilePath[] projects, string configuration)
     var failed = false;
     foreach (var (project, index) in projects.Select((path, index) => (path, index)))
     {
+        if (!hasSolution && await RestoreAsync(project, []) != 0)
+        {
+            failed = true;
+            continue;
+        }
+
         var report = output / $"{project.NameWithoutExtension}-{index + 1}".AsFileName("trx");
         report.Delete();
 
         var exitCode = await RunDotNetAsync([
-            "run", "--project", project.FullName, "-c", configuration, "--no-launch-profile", .. frameworkArguments,
+            "run", "--project", project.FullName, "-c", configuration, "--no-launch-profile", "--no-restore", .. frameworkArguments,
             DisableBuildPacking, "--", "--report-trx", "--results-directory", output.FullName, "--report-trx-filename", report.Name,
         ]);
         if (exitCode != 0 || !report.Exists)
@@ -76,6 +85,7 @@ static async Task<int> PackAsync(FilePath[] projects, string configuration)
     string[] versionArguments = string.IsNullOrWhiteSpace(version)
         ? []
         : [$"-p:Version={version}", $"-p:PackageVersion={version}"];
+    var hasSolution = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("BUILD_SOLUTION"));
     var buildExit = await PrepareSolutionAsync(configuration, versionArguments);
     if (buildExit != 0)
     {
@@ -84,8 +94,13 @@ static async Task<int> PackAsync(FilePath[] projects, string configuration)
 
     foreach (var project in projects)
     {
+        if (!hasSolution && await RestoreAsync(project, versionArguments) is var restoreExit && restoreExit != 0)
+        {
+            return restoreExit;
+        }
+
         var exitCode = await RunDotNetAsync([
-            "pack", project.FullName, "-c", configuration, "-o", output.FullName, DisableBuildPacking, .. versionArguments,
+            "pack", project.FullName, "-c", configuration, "-o", output.FullName, "--no-restore", DisableBuildPacking, .. versionArguments,
         ]);
         if (exitCode != 0)
         {
@@ -97,15 +112,37 @@ static async Task<int> PackAsync(FilePath[] projects, string configuration)
     return 0;
 }
 
-static Task<int> PrepareSolutionAsync(string configuration, string[] properties)
+static async Task<int> PrepareSolutionAsync(string configuration, string[] properties)
 {
     var solution = Environment.GetEnvironmentVariable("BUILD_SOLUTION");
-    return string.IsNullOrWhiteSpace(solution)
-        ? Task.FromResult(0)
-        : RunDotNetAsync([
-            "build", RequireFile(solution.Trim(), "BUILD_SOLUTION").FullName, "-c", configuration,
+    if (string.IsNullOrWhiteSpace(solution))
+    {
+        return 0;
+    }
+
+    var solutionFile = RequireFile(solution.Trim(), "BUILD_SOLUTION");
+    var restoreExit = await RestoreAsync(solutionFile, properties);
+    return restoreExit != 0
+        ? restoreExit
+        : await RunDotNetAsync([
+            "build", solutionFile.FullName, "-c", configuration, "--no-restore",
             DisableBuildPacking, .. properties,
         ]);
+}
+
+static async Task<int> RestoreAsync(FilePath target, string[] properties)
+{
+    for (var attempt = 1; ; attempt++)
+    {
+        var exitCode = await RunDotNetAsync(["restore", target.FullName, "-m:1", .. properties]);
+        if (exitCode == 0 || attempt == 3)
+        {
+            return exitCode;
+        }
+
+        await Console.Error.WriteLineAsync($"dotnet restore '{target.Name}' failed (attempt {attempt}/3, exit {exitCode}). Retrying in {5 * attempt}s...");
+        await Task.Delay(TimeSpan.FromSeconds(5 * attempt));
+    }
 }
 
 static async Task<int> PublishAsync(string source, string apiKey)
