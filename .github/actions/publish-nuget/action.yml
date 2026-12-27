@@ -60,6 +60,13 @@ runs:
       with:
         dotnet-version: '11.0.x'
 
+    - uses: actions/cache@v6
+      with:
+        path: ~/.nuget/packages
+        key: ${{ runner.os }}-nuget-${{ hashFiles('**/global.json', '**/NuGet.Config', '**/Directory.Packages.props', '**/*.csproj') }}
+        restore-keys: |
+          ${{ runner.os }}-nuget-
+
     - name: Generate sources
       if: env.BUILD_GENERATOR_PROJECT != ''
       uses: $/.github/actions/run-build
