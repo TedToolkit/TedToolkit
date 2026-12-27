@@ -9,7 +9,7 @@ Add the SDK version to `global.json`. Keep any existing .NET SDK settings in tha
 ```json
 {
   "msbuild-sdks": {
-    "TedToolkit.Build.Sdk": "0.1.0-preview.1"
+    "TedToolkit.Build.Sdk": "0.1.0-preview.2"
   }
 }
 ```
@@ -22,7 +22,7 @@ Add the GitHub feed to the repository's `NuGet.Config` and map only `TedToolkit.
   <packageSources>
     <add key="nuget.org" value="https://api.nuget.org/v3/index.json" protocolVersion="3" />
     <add key="TedToolkit SDK"
-         value="https://raw.githubusercontent.com/TedToolkit/TedToolkit/refs/tags/build-sdk-v0.1.0-preview.1/index.json"
+         value="https://raw.githubusercontent.com/TedToolkit/TedToolkit/refs/tags/build-sdk-v0.1.0-preview.2/index.json"
          protocolVersion="3" />
   </packageSources>
   <packageSourceMapping>
