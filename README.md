@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="COPYING.LESSER"><img src="https://img.shields.io/badge/license-LGPL--3.0-blue.svg" alt="License: LGPL-3.0" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
 </p>
 
 ---
@@ -154,7 +154,7 @@ For a local run, use the .NET 10 SDK and run `dotnet run -c Release --file /path
 
 ## License
 
-All TedToolkit libraries are licensed under the [GNU Lesser General Public License v3.0 (LGPL-3.0)](COPYING.LESSER). You are free to use them in proprietary applications as long as the libraries themselves remain under the same license.
+All TedToolkit libraries are licensed under the [MIT License](LICENSE).
 
 ## Contact
 
