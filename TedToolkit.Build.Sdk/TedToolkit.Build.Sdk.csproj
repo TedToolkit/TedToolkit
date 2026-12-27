@@ -12,7 +12,7 @@
     <RepositoryUrl>https://github.com/TedToolkit/TedToolkit</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
   <ItemGroup>
@@ -32,14 +32,10 @@
     <Error Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($(_CSharpRules), '(?m)^\['))"
            Text="Update the default analyzer config conversion for the new .editorconfig section." />
     <MakeDir Directories="$(IntermediateOutputPath)" />
-    <Copy SourceFiles="../COPYING.LESSER;../COPYING"
-          DestinationFiles="$(IntermediateOutputPath)LICENSE.txt;$(IntermediateOutputPath)GPL.txt"
-          SkipUnchangedFiles="true" />
     <WriteLinesToFile File="$(_AnalyzerConfig)" Overwrite="true" WriteOnlyWhenDifferent="true" Encoding="UTF-8"
                       Lines="is_global = true;global_level = 10;$([MSBuild]::Escape($(_CSharpRules)))" />
     <ItemGroup>
       <None Include="$(_AnalyzerConfig)" Pack="true" PackagePath="assets/" />
-      <None Include="$(IntermediateOutputPath)LICENSE.txt;$(IntermediateOutputPath)GPL.txt" Pack="true" PackagePath="/" />
     </ItemGroup>
   </Target>
 </Project>
