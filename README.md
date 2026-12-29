@@ -20,7 +20,7 @@
 
 - **[TedToolkit.Raii](https://github.com/TedToolkit/TedToolkit.Raii)** — Minimal, thread-safe, Native AOT-compatible synchronous and asynchronous RAII guard base classes and weak-reference lifecycle tracking for modern .NET.
 - **[TedToolkit.Refly](https://github.com/TedToolkit/TedToolkit.Refly)** — Disposable and async-disposable `StrongBox<T>` wrappers (`DisposableStrongBox<T>` and `AsyncDisposableStrongBox<T>`) for mutable structs in .NET.
-- **[TedToolkit.Scopes](https://github.com/TedToolkit/TedToolkit.Scopes)** — Lightweight, high-performance sync and async ambient context scopes (`Scope<T>`, `FastScope<T>`, `ValueScope<T>`) for .NET with bundled Roslyn analyzers.
+- **[TedToolkit.Scopes](https://github.com/TedToolkit/TedToolkit.Scopes)** — Ambient context scopes for synchronous and asynchronous .NET call chains (`Scope<T>`, `FastScope<T>`, `ValueScope<T>`) with bundled Roslyn analyzers.
 - **[TedToolkit.FileSystem](https://github.com/TedToolkit/TedToolkit.FileSystem)** — Strongly typed, normalized file system path value objects (`FilePath`, `DirectoryPath`, `FileName`) with direct BCL I/O forwarding and Git work-tree path source generation.
 - **[TedToolkit.InterpolatedParser](https://github.com/TedToolkit/TedToolkit.InterpolatedParser)** — Parse strings in .NET using C# interpolated string syntax with `ref struct` handlers and regex support.
 
