@@ -4,6 +4,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <Description>Shared ModularPipelines build, test, Git, GitHub, and NuGet automation modules for TedToolkit .NET repositories.</Description>
+    <PackageTags>build;pipeline;modularpipelines;dotnet;nuget;ci</PackageTags>
   </PropertyGroup>
 
   <Import Project="..\props\CodeAnalysis.props"/>
