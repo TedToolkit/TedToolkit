@@ -7,6 +7,8 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <IncludeBuildOutput>false</IncludeBuildOutput>
+        <Description>Meta-package bundling Roslynator, SonarAnalyzer.CSharp, and StyleCop.Analyzers with code fixes for consistent .NET code quality.</Description>
+        <PackageTags>analyzers;roslyn;code-analysis;code-fix;roslynator;stylecop;sonar</PackageTags>
     </PropertyGroup>
 
     <ItemGroup>

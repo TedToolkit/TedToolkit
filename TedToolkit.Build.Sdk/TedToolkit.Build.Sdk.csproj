@@ -7,7 +7,8 @@
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
     <PackageType>MSBuildSdk</PackageType>
     <Authors>TedToolkit</Authors>
-    <Description>Shared MSBuild configuration for TedToolkit repositories.</Description>
+    <Description>Shared MSBuild SDK, analyzer configuration, and NuGet packaging defaults for TedToolkit repositories.</Description>
+    <PackageTags>msbuild;sdk;build;code-analysis;nuget;tedtoolkit</PackageTags>
     <PackageProjectUrl>https://github.com/TedToolkit/TedToolkit</PackageProjectUrl>
     <RepositoryUrl>https://github.com/TedToolkit/TedToolkit</RepositoryUrl>
     <RepositoryType>git</RepositoryType>

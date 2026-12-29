@@ -16,76 +16,42 @@
 
 ## Libraries
 
-### TedToolkit.Assertions
+### Core & Runtime Utilities
 
-Fluent, extensible assertion library with source-generated extension methods, multi-level severity (`Must` / `Should` / `Could`), and localization support.
+- **[TedToolkit.Raii](https://github.com/TedToolkit/TedToolkit.Raii)** — Minimal, thread-safe, Native AOT-compatible synchronous and asynchronous RAII guard base classes and weak-reference lifecycle tracking for modern .NET.
+- **[TedToolkit.Refly](https://github.com/TedToolkit/TedToolkit.Refly)** — Disposable and async-disposable `StrongBox<T>` wrappers (`DisposableStrongBox<T>` and `AsyncDisposableStrongBox<T>`) for mutable structs in .NET.
+- **[TedToolkit.Scopes](https://github.com/TedToolkit/TedToolkit.Scopes)** — Ambient context scopes for synchronous and asynchronous .NET call chains (`Scope<T>`, `FastScope<T>`, `ValueScope<T>`) with bundled Roslyn analyzers.
+- **[TedToolkit.FileSystem](https://github.com/TedToolkit/TedToolkit.FileSystem)** — Strongly typed, normalized file system path value objects (`FilePath`, `DirectoryPath`, `FileName`) with direct BCL I/O forwarding and Git work-tree path source generation.
+- **[TedToolkit.InterpolatedParser](https://github.com/TedToolkit/TedToolkit.InterpolatedParser)** — Parse strings in .NET using C# interpolated string syntax with `ref struct` handlers and regex support.
 
-- Source-generated fluent API from `IAssertionItem<T>` definitions
-- Assertion scoping to collect and report multiple failures together
-- Built-in assertions for equality, nullability, comparisons, collections, types, regex, and enums
+### Contracts, Validation & Localization
 
-### TedToolkit.Quantities
+- **[TedToolkit.Annotations](https://github.com/TedToolkit/TedToolkit.Annotations)** — Focused .NET source-level contract annotations (assertions, boxing, const, documentation, lifetime, maintenance) with bundled Roslyn analyzers and code fixes.
+- **[TedToolkit.Assertions](https://github.com/TedToolkit/TedToolkit.Assertions)** — Fluent, extensible .NET assertion library with source-generated APIs, multi-level severity (`Must` / `Should` / `Could`), assertion scopes, and localization.
+- **[TedToolkit.Localizations](https://github.com/TedToolkit/TedToolkit.Localizations)** — Compile-time JSON localization framework for .NET powered by a Roslyn incremental source generator.
+- **[TedToolkit.Specifications](https://github.com/TedToolkit/TedToolkit.Specifications)** — Composable .NET business specifications with C# 14 typed member selections, in-memory evaluation, and parameterized SQLite/PostgreSQL translation.
 
-Type-safe, source-generated quantities and units library backed by the [QUDT](https://qudt.org/) ontology.
+### Application Architecture & Code Generation
 
-- Declare a `partial struct` with attributes and the source generator handles the rest
-- Unit conversion, arithmetic operators, and cross-quantity operators (e.g. `Angle * Length`)
-- Fluent creation via extension properties (`10.0.Metre`, `45.0.Degree`)
-- SI, CGS, Imperial, US Customary, ISQ, and Planck unit systems
+- **[TedToolkit.DependencyInjection](https://github.com/TedToolkit/TedToolkit.DependencyInjection)** — Compile-time service registration and modular dependency wiring for `Microsoft.Extensions.DependencyInjection` via Roslyn source generation.
+- **[TedToolkit.Orchestration](https://github.com/TedToolkit/TedToolkit.Orchestration)** — Strongly typed, compile-time pipeline dependency graph and enum-based state machine source generators for .NET.
+- **[TedToolkit.RoslynHelper](https://github.com/TedToolkit/TedToolkit.RoslynHelper)** — Fluent C# source code builder for Roslyn incremental source generators and analyzers.
+- **[TedToolkit.CppBindings](https://github.com/TedToolkit/TedToolkit.CppBindings)** — Provider-neutral .NET C++ binding generator and runtime platform with OCCT, CGAL, Manifold, FCL, and SMLib providers.
 
-### TedToolkit.InterpolatedParser
+### Mathematics, Quantities & CAD / Geometry
 
-Parse strings using C# interpolated string syntax -- extract typed values by writing the pattern as if you were formatting it.
+- **[TedToolkit.Mathematics](https://github.com/TedToolkit/TedToolkit.Mathematics)** — Small, strongly typed .NET mathematics libraries for intervals, interval sets, and asymptotic expressions.
+- **[TedToolkit.Quantities](https://github.com/TedToolkit/TedToolkit.Quantities)** — Type-safe, source-generated physical quantities and units library for .NET backed by the [QUDT](https://qudt.org/) ontology.
+- **[TedToolkit.Geometry](https://github.com/TedToolkit/TedToolkit.Geometry)** — Pure C# double-precision CAD geometry library for .NET covering B-reps, curves and surfaces, STEP exchange, CAD operations, tessellation, and sketches.
+- **[TedToolkit.Step21](https://github.com/TedToolkit/TedToolkit.Step21)** — Schema-neutral ISO 10303-21 (STEP Part 21) reader, editor, validator, and writer for .NET with compile-time EXPRESS schema generation.
 
-- Intuitive `$"Name: {name}, Age: {age}"` pattern matching in reverse
-- Type-safe extraction into `int`, `double`, `string`, enums, arrays, lists, and `IParsable<T>` types
-- Regex support via `ParseRegex()` / `TryParseRegex()`
-- High performance using `ref struct` handlers and `ReadOnlySpan<char>`
+### UI, CI, Tooling & Build Infrastructure
 
-### TedToolkit.Localizations
-
-Compile-time localization framework -- define translations in JSON, get strongly-typed C# code via Roslyn incremental source generator.
-
-- JSON translation files with `{{param}}` placeholders become methods, nested objects become nested classes
-- No reflection, no runtime cost, no magic strings
-- Runtime culture switching with fallback to default translation
-
-### TedToolkit.Scopes
-
-Lightweight, high-performance ambient context (scope) library for synchronous and asynchronous call chains.
-
-- `Scope<T>` for async-safe contexts using `AsyncLocal<T>`
-- `FastScope<T>` for zero-allocation, sync-only scopes via `ref struct`
-- `ScopeBase<T>` / `ScopeRecord<T>` base classes with auto-enter on construction
-- Bundled Roslyn analyzers with code fixes for performance guidance
-
-### TedToolkit.RoslynHelper
-
-Fluent API for programmatically generating C# source code, designed for Roslyn incremental source generators.
-
-- Chainable builder for classes, structs, records, interfaces, enums, delegates, and all member types
-- Expression and statement builders for control flow, invocations, casts, and more
-- XML documentation generation (`///` comments)
-
-### TedToolkit.Hexa.Raii
-
-RAII-style scope wrappers for [Hexa.NET](https://github.com/HexaEngine) ImGui / ImPlot / ImPlot3D / ImNodes bindings.
-
-- Replace manual `Begin`/`End` and `Push`/`Pop` pairs with C# `using` statements
-- Zero-allocation `readonly ref struct` wrappers
-- `Succeed` property for failable `Begin` calls
-- Packages: `TedToolkit.Hexa.Raii.ImGui`, `.ImPlot`, `.ImPlot3D`, `.ImNodes`
-
-### TedToolkit.Refly
-
-Lightweight wrapper for value types (structs) in heap-allocated classes, enabling mutable struct references across async boundaries.
-
-- `Ref<T>` and `DisposableRef<T>` wrappers with `.ToRef()` extension methods
-- Use structs where `ref struct` limitations (async, collections, fields) would otherwise block
-
-### TedToolkit.CodeAnalysis
-
-Meta-package bundling Roslyn analyzers (Roslynator, StyleCop, SonarAnalyzer) for consistent code quality across all TedToolkit projects.
+- **[TedToolkit.Hexa.Raii](https://github.com/TedToolkit/TedToolkit.Hexa.Raii)** — Zero-allocation `readonly ref struct` RAII scope wrappers for Hexa.NET ImGui, ImPlot, ImPlot3D, and ImNodes.
+- **[TedToolkit.CiContext](https://github.com/TedToolkit/TedToolkit.CiContext)** — Strongly typed, live access to CI/CD environment variables for .NET (GitHub Actions and GitLab CI/CD).
+- **[TedToolkit.Build.Sdk](TedToolkit.Build.Sdk/README.md)**, **TedToolkit.CodeAnalysis**, & **TedToolkit.ModularPipelines** — Shared MSBuild SDK, bundled Roslyn analyzers (Roslynator, StyleCop, SonarAnalyzer), and ModularPipelines automation modules hosted in this repository.
+- **[DevAgents](https://github.com/TedToolkit/DevAgents)** — Autonomous software engineering and repository management with AI agents.
+- **[skills](https://github.com/TedToolkit/skills)** — Agent Skills marketplace of reusable TedToolkit plugins and workflows for .NET development, project governance, documentation, and tutorials.
 
 ---
 
