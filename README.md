@@ -36,7 +36,7 @@
 - **[TedToolkit.DependencyInjection](https://github.com/TedToolkit/TedToolkit.DependencyInjection)** — Compile-time service registration and modular dependency wiring for `Microsoft.Extensions.DependencyInjection` via Roslyn source generation.
 - **[TedToolkit.Orchestration](https://github.com/TedToolkit/TedToolkit.Orchestration)** — Strongly typed, compile-time pipeline dependency graph and enum-based state machine source generators for .NET.
 - **[TedToolkit.RoslynHelper](https://github.com/TedToolkit/TedToolkit.RoslynHelper)** — Fluent C# source code builder for Roslyn incremental source generators and analyzers.
-- **[TedToolkit.CppBindings](https://github.com/TedToolkit/TedToolkit.CppBindings)** — Provider-neutral .NET C++ binding generator and runtime platform with OCCT, CGAL, Manifold, FCL, and C ABI providers.
+- **[TedToolkit.CppBindings](https://github.com/TedToolkit/TedToolkit.CppBindings)** — Provider-neutral .NET C++ binding generator and runtime platform with OCCT, CGAL, Manifold, FCL, and SMLib providers.
 
 ### Mathematics, Quantities & CAD / Geometry
 
